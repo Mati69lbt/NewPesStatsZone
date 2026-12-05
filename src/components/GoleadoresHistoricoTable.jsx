@@ -127,6 +127,11 @@ function GoleadoresHistoricoTable({
                   <td className={`${TD_CLASSES} whitespace-nowrap text-center text-zinc-500 dark:text-zinc-400`}>{row.periodo}</td>
                   <td className={`${TD_NUM_CLASSES} ${pjHighlight ? '' : 'font-semibold text-zinc-600 dark:text-zinc-300'}`}>
                     {pjHighlight ? <HighlightBadge value={row.pj} colorClass={highlightColorClass} /> : row.pj}
+                    {pjHighlight && (
+                      <span className="ml-1 text-[10px] font-normal text-zinc-500 dark:text-zinc-400">
+                        ({row.mismosClubPJ > 1 ? row.mismosClubPJ : '-'})
+                      </span>
+                    )}
                   </td>
                   {showGoalBreakdown && (
                     <td className={`${TD_NUM_CLASSES} text-zinc-600 dark:text-zinc-300`}>{row.dobletes || '-'}</td>

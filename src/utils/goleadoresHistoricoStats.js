@@ -84,10 +84,27 @@ export function buildTopAsistenciasHistorico(matches, formato) {
 }
 
 export function buildTopPJHistorico(matches, formato) {
-  return buildPlayerPeriodRows(matches, formato)
+  const sorted = buildPlayerPeriodRows(matches, formato)
     .filter((row) => row.pj > 0)
     .sort((a, b) => b.pj - a.pj || b.goles - a.goles || a.nombre.localeCompare(b.nombre))
-    .slice(0, 15)
+
+  const countPorClubPJ = new Map()
+  for (const row of sorted) {
+    if (!row.club) continue
+    const key = `${row.club}__${row.pj}`
+    countPorClubPJ.set(key, (countPorClubPJ.get(key) ?? 0) + 1)
+  }
+
+  const seenClubPJ = new Set()
+  const result = []
+  for (const row of sorted) {
+    const key = `${row.club}__${row.pj}`
+    if (row.club && seenClubPJ.has(key)) continue
+    if (row.club) seenClubPJ.add(key)
+    result.push({ ...row, mismosClubPJ: row.club ? countPorClubPJ.get(key) : 1 })
+    if (result.length === 15) break
+  }
+  return result
 }
 
 export function buildMejoresAniosGoleadores(matches, formato) {

@@ -53,7 +53,7 @@ function CategoriaActualAccordion({ matches, categoriaKey, label, descripcion, c
 
       {totalActivas === 0 ? (
         <p className="py-3 text-center text-xs text-zinc-400 dark:text-zinc-600">
-          Sin rachas vigentes mayores a 3 partidos.
+          Sin rachas vigentes mayores o iguales a 3 partidos.
         </p>
       ) : (
         <div className="flex flex-col gap-3">

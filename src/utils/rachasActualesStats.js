@@ -53,7 +53,7 @@ function summarizeRun(run) {
 export function getRachaActual(matches, categoriaKey) {
   const matchesAsc = sortAscending(matches)
   const run = trailingRun(matchesAsc, PREDICATES[categoriaKey])
-  if (run.length <= RACHA_ACTUAL_MIN_PARTIDOS) return null
+  if (run.length < RACHA_ACTUAL_MIN_PARTIDOS) return null
   return summarizeRun(run)
 }
 
@@ -68,6 +68,6 @@ export function getRachaActualCapitan(matches, categoriaKey, capitan) {
   const matchesAsc = sortAscending(matches)
   const predicate = (m) => PREDICATES[categoriaKey](m) && m.capitanNombre === capitan
   const run = trailingRun(matchesAsc, predicate)
-  if (run.length <= RACHA_ACTUAL_MIN_PARTIDOS) return null
+  if (run.length < RACHA_ACTUAL_MIN_PARTIDOS) return null
   return summarizeRun(run)
 }
