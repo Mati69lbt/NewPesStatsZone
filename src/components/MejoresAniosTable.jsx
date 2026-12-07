@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { buildClubColorMap } from '../utils/clubColors'
 
 const MEDALLAS = ['🥇', '🥈', '🥉']
 
@@ -45,9 +46,15 @@ function MejoresAniosTable({
   const [sortKey, setSortKey] = useState(null)
   const [sortDir, setSortDir] = useState('desc')
 
+  const clubColors = useMemo(
+    () => buildClubColorMap(rows.flatMap((row) => (row.club ? row.club.split(', ') : []))),
+    [rows]
+  )
+
   const columnas = useMemo(
     () => [
       { key: 'periodo', label: 'Año', getValue: (row) => Number.parseInt(row.periodo, 10) || 0 },
+      { key: 'club', label: 'Club', getValue: (row) => row.club ?? '' },
       { key: 'pj', label: 'PJ', getValue: (row) => row.pj },
       { key: valueKey, label: valueLabel, getValue: (row) => row[valueKey] },
       { key: 'promedio', label: 'Prom.', getValue: (row) => row.promedio },
@@ -69,7 +76,14 @@ function MejoresAniosTable({
     const columna = columnas.find((c) => c.key === sortKey)
     if (!columna) return rows
     const factor = sortDir === 'asc' ? 1 : -1
-    return [...rows].sort((a, b) => factor * (columna.getValue(a) - columna.getValue(b)))
+    return [...rows].sort((a, b) => {
+      const valorA = columna.getValue(a)
+      const valorB = columna.getValue(b)
+      if (typeof valorA === 'string' || typeof valorB === 'string') {
+        return factor * String(valorA).localeCompare(String(valorB))
+      }
+      return factor * (valorA - valorB)
+    })
   }, [rows, sortKey, sortDir, columnas])
 
   const periodoActual = useMemo(() => {
@@ -116,10 +130,18 @@ function MejoresAniosTable({
                 sortDir={sortDir}
                 onSort={handleSort}
                 accentColorClass="text-lime-600 dark:text-lime-400"
-                className={TH_NUM_CLASSES}
+                className="whitespace-nowrap px-1 py-2 text-left text-[10px] font-bold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 md:px-3 md:py-3 md:text-[11px]"
               />
               <SortableHeader
                 column={columnas[2]}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSort={handleSort}
+                accentColorClass="text-lime-600 dark:text-lime-400"
+                className={TH_NUM_CLASSES}
+              />
+              <SortableHeader
+                column={columnas[3]}
                 sortKey={sortKey}
                 sortDir={sortDir}
                 onSort={handleSort}
@@ -127,7 +149,7 @@ function MejoresAniosTable({
                 className={TH_NUM_CLASSES}
               />
               <SortableHeader
-                column={columnas[3]}
+                column={columnas[4]}
                 sortKey={sortKey}
                 sortDir={sortDir}
                 onSort={handleSort}
@@ -153,6 +175,16 @@ function MejoresAniosTable({
                   }`}
                 >
                   {row.periodo}
+                </td>
+                <td className="whitespace-nowrap px-1 py-2 text-left text-xs font-semibold md:px-3 md:py-3 md:text-sm">
+                  {row.club
+                    ? row.club.split(', ').map((club, i) => (
+                        <span key={club}>
+                          {i > 0 && <span className="text-zinc-500 dark:text-zinc-400">, </span>}
+                          <span style={{ color: clubColors.get(club) }}>{club}</span>
+                        </span>
+                      ))
+                    : <span className="text-zinc-500 dark:text-zinc-400">—</span>}
                 </td>
                 <td className={`${TD_NUM_CLASSES} text-zinc-600 dark:text-zinc-300`}>{row.pj}</td>
                 <td className={`${TD_NUM_CLASSES} font-bold ${valueColorClass}`}>{row[valueKey]}</td>

@@ -161,7 +161,7 @@ function getAllPlayerNames(matches) {
   return [...set]
 }
 
-const JUGADOR_RACHA_MIN_PARTIDOS = 2
+const JUGADOR_RACHA_MIN_PARTIDOS = 3
 const JUGADOR_RACHA_TOP_LIMIT = 15
 
 function buildJugadoresRachas(matchesAsc) {
@@ -172,33 +172,29 @@ function buildJugadoresRachas(matchesAsc) {
     const nombres = getAllPlayerNames(clubMatches)
 
     for (const nombre of nombres) {
-      let run = []
+      const matchesPresente = clubMatches.filter((match) => isPresente(nombre, match))
+      const runs = buildRuns(matchesPresente, (match) => golesDe(nombre, match) > 0)
 
-      for (const match of clubMatches) {
-        if (!isPresente(nombre, match)) continue
-
-        if (golesDe(nombre, match) > 0) {
-          run.push(match)
-        } else {
-          run = []
-        }
+      let mejorRun = null
+      for (const run of runs) {
+        if (!mejorRun || run.length > mejorRun.length) mejorRun = run
       }
 
-      if (run.length >= JUGADOR_RACHA_MIN_PARTIDOS) {
+      if (mejorRun && mejorRun.length >= JUGADOR_RACHA_MIN_PARTIDOS) {
         rows.push({
           nombre,
           club,
-          partidos: run.length,
-          goles: run.reduce((sum, m) => sum + golesDe(nombre, m), 0),
-          fechaInicio: run[0].fecha,
-          fechaFin: run[run.length - 1].fecha,
+          partidos: mejorRun.length,
+          goles: mejorRun.reduce((sum, m) => sum + golesDe(nombre, m), 0),
+          fechaInicio: mejorRun[0].fecha,
+          fechaFin: mejorRun[mejorRun.length - 1].fecha,
         })
       }
     }
   }
 
   return rows
-    .sort((a, b) => b.partidos - a.partidos || b.goles - a.goles || a.nombre.localeCompare(b.nombre))
+    .sort((a, b) => b.goles - a.goles || b.partidos - a.partidos || a.nombre.localeCompare(b.nombre))
     .slice(0, JUGADOR_RACHA_TOP_LIMIT)
 }
 

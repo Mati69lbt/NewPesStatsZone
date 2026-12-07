@@ -38,7 +38,7 @@ function JugadoresRachaGolTable({ rows, clubActivo }) {
   if (rows.length === 0) {
     return (
       <p className="w-full py-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
-        Sin jugadores en racha goleadora (2+ partidos consecutivos anotando).
+        Sin jugadores en racha goleadora (3+ partidos consecutivos anotando).
       </p>
     )
   }

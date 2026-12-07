@@ -113,7 +113,7 @@ export function buildMejoresAniosGoleadores(matches, formato) {
   function getEntry(periodo) {
     let entry = byPeriodo.get(periodo)
     if (!entry) {
-      entry = { goles: 0, pj: 0 }
+      entry = { goles: 0, pj: 0, club: new Set() }
       byPeriodo.set(periodo, entry)
     }
     return entry
@@ -126,10 +126,17 @@ export function buildMejoresAniosGoleadores(matches, formato) {
     const entry = getEntry(periodo)
     entry.goles += goles
     entry.pj += 1
+    if (match.club) entry.club.add(match.club)
   }
 
   return [...byPeriodo.entries()]
-    .map(([periodo, { goles, pj }]) => ({ periodo, goles, pj, promedio: pj > 0 ? goles / pj : 0 }))
+    .map(([periodo, { goles, pj, club }]) => ({
+      periodo,
+      goles,
+      pj,
+      club: [...club].sort((a, b) => a.localeCompare(b)).join(', '),
+      promedio: pj > 0 ? goles / pj : 0,
+    }))
     .sort((a, b) => b.goles - a.goles || periodoSortKey(b.periodo) - periodoSortKey(a.periodo))
     .slice(0, 15)
 }
@@ -140,7 +147,7 @@ export function buildGolesRecibidosPorAnio(matches, formato) {
   function getEntry(periodo) {
     let entry = byPeriodo.get(periodo)
     if (!entry) {
-      entry = { golesRecibidos: 0, pj: 0 }
+      entry = { golesRecibidos: 0, pj: 0, club: new Set() }
       byPeriodo.set(periodo, entry)
     }
     return entry
@@ -152,13 +159,15 @@ export function buildGolesRecibidosPorAnio(matches, formato) {
     const entry = getEntry(periodo)
     entry.golesRecibidos += match.golesRival ?? 0
     entry.pj += 1
+    if (match.club) entry.club.add(match.club)
   }
 
   return [...byPeriodo.entries()]
-    .map(([periodo, { golesRecibidos, pj }]) => ({
+    .map(([periodo, { golesRecibidos, pj, club }]) => ({
       periodo,
       golesRecibidos,
       pj,
+      club: [...club].sort((a, b) => a.localeCompare(b)).join(', '),
       promedio: pj > 0 ? golesRecibidos / pj : 0,
     }))
     .sort((a, b) => b.golesRecibidos - a.golesRecibidos || periodoSortKey(b.periodo) - periodoSortKey(a.periodo))
