@@ -12,7 +12,7 @@ const LABELS_COMPACT = {
   visitante: 'Visitante',
 }
 
-function StreakCard({ title, general, local, visitante, compact = false }) {
+function StreakCard({ title, general, local, visitante, lastLoss, compact = false }) {
   const labels = compact ? LABELS_COMPACT : LABELS_FULL
 
   return (
@@ -20,9 +20,9 @@ function StreakCard({ title, general, local, visitante, compact = false }) {
       {title && (
         <h3 className="text-sm font-black uppercase tracking-wide text-zinc-900 dark:text-zinc-100">{title}</h3>
       )}
-      <StreakRow label={labels.general} matches={general} />
-      <StreakRow label={labels.local} matches={local} />
-      <StreakRow label={labels.visitante} matches={visitante} />
+      <StreakRow label={labels.general} matches={general} lastLossSummary={lastLoss?.general} />
+      <StreakRow label={labels.local} matches={local} lastLossSummary={lastLoss?.local} />
+      <StreakRow label={labels.visitante} matches={visitante} lastLossSummary={lastLoss?.visitante} />
     </div>
   )
 }

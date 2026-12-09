@@ -1,7 +1,8 @@
 import StreakBalls from './StreakBalls'
+import LastLossSummary from './LastLossSummary'
 import { getStreakBreakdown } from '../utils/matchDisplay'
 
-function StreakRow({ label, matches }) {
+function StreakRow({ label, matches, lastLossSummary }) {
   const { g, e, p } = getStreakBreakdown(matches)
 
   return (
@@ -19,6 +20,7 @@ function StreakRow({ label, matches }) {
         )}
       </p>
       <StreakBalls matches={matches} />
+      {lastLossSummary && <LastLossSummary summary={lastLossSummary} />}
     </div>
   )
 }

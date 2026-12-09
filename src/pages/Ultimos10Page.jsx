@@ -11,7 +11,7 @@ import useCurrentUser from '../hooks/useCurrentUser'
 import useClub from '../hooks/useClub'
 import useMatches from '../hooks/useMatches'
 import useTournamentResults from '../hooks/useTournamentResults'
-import { buildStreakTrio } from '../utils/streakStats'
+import { buildStreakTrio, buildLastLossTrio } from '../utils/streakStats'
 import { getTemporadaLabel } from '../utils/dateFormat'
 
 const FIELD_CLASSES =
@@ -49,15 +49,20 @@ function Ultimos10Page() {
   )
 
   const historial = useMemo(() => buildStreakTrio(clubMatches), [clubMatches])
+  const lastLoss = useMemo(() => buildLastLossTrio(clubMatches), [clubMatches])
 
   const capitanes = useMemo(() => {
     const nombres = [...new Set(clubMatches.map((m) => m.capitanNombre).filter(Boolean))].sort((a, b) =>
       a.localeCompare(b)
     )
-    return nombres.map((capitan) => ({
-      capitan,
-      ...buildStreakTrio(clubMatches.filter((m) => m.capitanNombre === capitan)),
-    }))
+    return nombres.map((capitan) => {
+      const capitanMatches = clubMatches.filter((m) => m.capitanNombre === capitan)
+      return {
+        capitan,
+        ...buildStreakTrio(capitanMatches),
+        lastLoss: buildLastLossTrio(capitanMatches),
+      }
+    })
   }, [clubMatches])
 
   const torneos = useMemo(() => {
@@ -87,10 +92,15 @@ function Ultimos10Page() {
           partidosJugados: torneoMatches.length,
           ultimaFecha,
           ...buildStreakTrio(torneoMatches),
-          capitanes: capitanesTorneo.map((capitan) => ({
-            capitan,
-            ...buildStreakTrio(torneoMatches.filter((m) => m.capitanNombre === capitan)),
-          })),
+          lastLoss: buildLastLossTrio(torneoMatches),
+          capitanes: capitanesTorneo.map((capitan) => {
+            const capitanMatches = torneoMatches.filter((m) => m.capitanNombre === capitan)
+            return {
+              capitan,
+              ...buildStreakTrio(capitanMatches),
+              lastLoss: buildLastLossTrio(capitanMatches),
+            }
+          }),
         }
       })
       .sort((a, b) => new Date(b.ultimaFecha) - new Date(a.ultimaFecha))
@@ -157,20 +167,21 @@ function Ultimos10Page() {
           ) : (
             <>
               <Accordion key={`ultimos10-${clubActivo}`} title="Últimos 10 Resultados">
-                <StreakCard {...historial} />
+                <StreakCard {...historial} lastLoss={lastLoss} />
               </Accordion>
 
               <Accordion key={`capitanes-${clubActivo}`} title="Capitanes">
                 {capitanes.length === 0 ? (
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">Sin capitanes registrados.</p>
                 ) : (
-                  capitanes.map(({ capitan, general, local, visitante }) => (
+                  capitanes.map(({ capitan, general, local, visitante, lastLoss: capitanLastLoss }) => (
                     <StreakCard
                       key={capitan}
                       title={`Últimos 10 con ${capitan}`}
                       general={general}
                       local={local}
                       visitante={visitante}
+                      lastLoss={capitanLastLoss}
                       compact
                     />
                   ))
@@ -208,12 +219,13 @@ function Ultimos10Page() {
                           <StreakRow
                             label={CONDICIONES.find((c) => c.value === condicion).label}
                             matches={torneoSeleccionado[condicion]}
+                            lastLossSummary={torneoSeleccionado.lastLoss[condicion]}
                           />
                         </div>
 
                         {torneoSeleccionado.capitanes.length > 0 && (
                           <div className="flex flex-col gap-2">
-                            {torneoSeleccionado.capitanes.map(({ capitan, ...trio }) => (
+                            {torneoSeleccionado.capitanes.map(({ capitan, lastLoss: capitanLastLoss, ...trio }) => (
                               <div
                                 key={capitan}
                                 className="rounded-xl border border-zinc-200 bg-white p-4 shadow dark:border-zinc-700/50 dark:bg-zinc-800"
@@ -224,6 +236,7 @@ function Ultimos10Page() {
                                 <StreakRow
                                   label={CONDICIONES.find((c) => c.value === condicion).label}
                                   matches={trio[condicion]}
+                                  lastLossSummary={capitanLastLoss[condicion]}
                                 />
                               </div>
                             ))}
